@@ -1,0 +1,5 @@
+bucket         = "my-terraform-state-bucket"
+key            = "e-learning/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "my-terraform-lock-table"
+encrypt        = true

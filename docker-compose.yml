@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "5001:5001"
+    volumes:
+      - auth-data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/auth.db
+      - JWT_SECRET=your-secret-key-change-in-production
+      - FLASK_ENV=development
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+
+  course-service:
+    build: ./course-service
+    container_name: course-service
+    ports:
+      - "5002:5002"
+    volumes:
+      - course-data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/courses.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+
+  content-service:
+    build: ./content-service
+    container_name: content-service
+    ports:
+      - "5003:5003"
+    volumes:
+      - content-data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/content.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - COURSE_SERVICE_URL=http://course-service:5002
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - course-service
+
+  enrollment-service:
+    build: ./enrollment-service
+    container_name: enrollment-service
+    ports:
+      - "5004:5004"
+    volumes:
+      - enrollment-data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/enrollment.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - COURSE_SERVICE_URL=http://course-service:5002
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - course-service
+
+  quiz-service:
+    build: ./quiz-service
+    container_name: quiz-service
+    ports:
+      - "5005:5005"
+    volumes:
+      - quiz-data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/quiz.db
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - COURSE_SERVICE_URL=http://course-service:5002
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - course-service
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_AUTH_SERVICE=http://localhost:5001
+      - REACT_APP_COURSE_SERVICE=http://localhost:5002
+      - REACT_APP_CONTENT_SERVICE=http://localhost:5003
+      - REACT_APP_ENROLLMENT_SERVICE=http://localhost:5004
+      - REACT_APP_QUIZ_SERVICE=http://localhost:5005
+    networks:
+      - e-learning-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - course-service
+      - content-service
+      - enrollment-service
+      - quiz-service
+
+networks:
+  e-learning-network:
+    driver: bridge
+
+volumes:
+  auth-data:
+  course-data:
+  content-data:
+  enrollment-data:
+  quiz-data:

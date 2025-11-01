@@ -1,0 +1,21 @@
+# AWS Configuration
+aws_region = "us-east-1"
+project_name = "e-learning"
+
+# Remote State Configuration
+terraform_state_bucket = "my-terraform-state-bucket"
+terraform_lock_table   = "my-terraform-lock-table"
+
+# EC2 Key Pair (create this in AWS first)
+ec2_key_name = "my-ec2-keypair"
+
+# JWT Secret (generate a secure random string)
+jwt_secret = "change-this-to-a-secure-random-string"
+
+# ECR Image URIs (these will be provided by Jenkins pipeline)
+auth_service_image_uri       = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-auth-service:latest"
+course_service_image_uri     = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-course-service:latest"
+content_service_image_uri    = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-content-service:latest"
+enrollment_service_image_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-enrollment-service:latest"
+quiz_service_image_uri       = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-quiz-service:latest"
+frontend_image_uri           = "123456789012.dkr.ecr.us-east-1.amazonaws.com/e-learning-frontend:latest"
